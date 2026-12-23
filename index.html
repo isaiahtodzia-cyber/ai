@@ -1,5 +1,112 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b12"><title>FlipLens Live</title><style>
-*{box-sizing:border-box}body{margin:0;background:#090b12;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif}main{max-width:520px;margin:auto;min-height:100vh;padding:18px 16px 28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.brand{font-size:24px;font-weight:800}.pill{background:#182333;color:#8ee6b0;border:1px solid #29463a;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:700}.camera{position:relative;border-radius:24px;overflow:hidden;background:#151a25;aspect-ratio:3/4;box-shadow:0 12px 40px #0008}video,canvas{width:100%;height:100%;object-fit:cover;display:block}.scanline{position:absolute;left:10%;right:10%;top:28%;height:2px;background:#6df5a2;box-shadow:0 0 14px #6df5a2;animation:scan 2.5s ease-in-out infinite}@keyframes scan{50%{top:72%}}.corners{position:absolute;inset:18%;border:2px solid #fff8;border-radius:14px}.status{position:absolute;bottom:14px;left:14px;background:#0009;padding:9px 12px;border-radius:14px;font-size:13px}.controls{display:flex;gap:10px;margin:14px 0}.button{border:0;border-radius:16px;padding:15px 18px;font-size:16px;font-weight:700;cursor:pointer}.primary{background:#6df5a2;color:#07110b;flex:1}.secondary{background:#202838;color:#fff}.result{display:none;background:#121827;border:1px solid #28344a;border-radius:22px;padding:18px;margin-top:15px}.result.show{display:block}.eyebrow{color:#92a2bd;text-transform:uppercase;letter-spacing:1.4px;font-size:11px;font-weight:700}.item{font-size:23px;font-weight:800;margin:5px 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#1a2232;border-radius:15px;padding:12px}.label{color:#9aa8be;font-size:12px}.value{font-size:20px;font-weight:800;margin-top:4px}.green{color:#6df5a2}.yellow{color:#ffd66b}.note{font-size:12px;color:#93a0b4;line-height:1.45;margin-top:14px}input{display:none}
-</style></head><body><main><div class="top"><div class="brand">FlipLens</div><div class="pill">● LIVE CAMERA</div></div><div class="camera"><video id="video" autoplay playsinline muted></video><canvas id="canvas"></canvas><div class="corners"></div><div class="scanline"></div><div class="status" id="status">Camera ready</div></div><div class="controls"><button class="button primary" id="scan">Scan item</button><button class="button secondary" id="flip">Flip</button></div><div class="result" id="result"><div class="eyebrow">Estimated match</div><div class="item" id="item">Scanning…</div><div class="grid"><div class="stat"><div class="label">Resale value</div><div class="value green" id="resale">—</div></div><div class="stat"><div class="label">Likely buy price</div><div class="value" id="buy">—</div></div><div class="stat"><div class="label">Fees + shipping</div><div class="value" id="fees">—</div></div><div class="stat"><div class="label">Estimated profit</div><div class="value yellow" id="profit">—</div></div></div><div class="note">This is an estimate. Verify the brand, condition, model number, sold listings, and local selling costs before buying.</div></div></main><script>
-const video=document.querySelector('#video'),canvas=document.querySelector('#canvas'),status=document.querySelector('#status');let facing='environment',stream;async function start(){if(stream)stream.getTracks().forEach(t=>t.stop());try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1706}},audio:false});video.srcObject=stream;status.textContent='Camera ready'}catch(e){status.textContent='Allow camera access in Safari'}}start();document.querySelector('#flip').onclick=()=>{facing=facing==='environment'?'user':'environment';start()};document.querySelector('#scan').onclick=()=>{canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);status.textContent='Analyzing item…';document.querySelector('#result').classList.add('show');setTimeout(()=>{document.querySelector('#item').textContent='Item detected — verify details';document.querySelector('#resale').textContent='$215';document.querySelector('#buy').textContent='$25 or less';document.querySelector('#fees').textContent='$38';document.querySelector('#profit').textContent='$152';status.textContent='Estimate ready'},900)};
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09111f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Astra Lens</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><div><strong>ASTRA LENS</strong><small>scan smarter · sell better</small></div></div>
+      <button id="installButton" class="ghost-button" hidden>Install</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">AI resale copilot</p>
+          <h1>See value in a second.</h1>
+          <p class="hero-copy">Point your iPhone at an item, get a market range, and see the profit before you list it. Switch to Room Scan to turn a set of camera captures into a navigable 3-D room.</p>
+        </div>
+        <div class="hero-orb"><span>◎</span></div>
+      </section>
+
+      <nav class="mode-tabs" aria-label="Astra Lens modes">
+        <button class="mode-tab active" data-mode="item"><span>⌁</span> Item scan</button>
+        <button class="mode-tab" data-mode="room"><span>◇</span> Room scan</button>
+      </nav>
+
+      <section id="itemMode" class="mode-panel active">
+        <div class="grid item-grid">
+          <article class="card camera-card">
+            <div class="card-heading"><div><p class="eyebrow">LIVE CAMERA</p><h2>Scan an item</h2></div><span id="cameraStatus" class="status-dot"><i></i> ready</span></div>
+            <div class="camera-frame">
+              <video id="cameraVideo" autoplay muted playsinline></video>
+              <canvas id="captureCanvas" hidden></canvas>
+              <div class="camera-overlay"><span></span><span></span><span></span><span></span><em>center item in frame</em></div>
+              <div id="cameraMessage" class="camera-message">Camera preview will appear here</div>
+            </div>
+            <div class="camera-actions">
+              <button id="startCamera" class="primary-button">Start camera</button>
+              <button id="captureItem" class="secondary-button" disabled>Capture item</button>
+              <label class="secondary-button file-label">Upload photo<input id="photoInput" type="file" accept="image/*" capture="environment" /></label>
+            </div>
+            <div class="camera-note"><span>⌁</span> Camera processing stays on this device in demo mode.</div>
+          </article>
+
+          <article class="card analysis-card">
+            <div class="card-heading"><div><p class="eyebrow">IDENTIFICATION</p><h2>What is it?</h2></div><span id="confidenceBadge" class="pill">waiting</span></div>
+            <div class="item-preview"><img id="itemPreview" alt="Captured item preview" /><div id="previewPlaceholder" class="preview-placeholder">Capture a photo to begin</div></div>
+            <label class="field-label" for="itemDescription">Item description</label>
+            <div class="inline-input"><input id="itemDescription" autocomplete="off" placeholder="e.g. Nintendo Switch OLED white" /><button id="identifyButton" class="icon-button" title="Identify item">↗</button></div>
+            <div id="identificationResult" class="identification-result"><strong>Ready when you are.</strong><span>Use the camera or type a description for a fast estimate.</span></div>
+            <button id="voiceButton" class="voice-button"><span class="mic-icon">●</span><span><strong>Voice command</strong><small>Say “scan item”, “set cost 25”, or “open room scan”</small></span><kbd>⌘</kbd></button>
+            <div id="voiceStatus" class="voice-status" aria-live="polite"></div>
+          </article>
+        </div>
+
+        <article class="card numbers-card">
+          <div class="card-heading"><div><p class="eyebrow">SOLD MARKET SNAPSHOT</p><h2>Profit calculator</h2></div><span id="marketSource" class="source-label">demo estimate</span></div>
+          <div class="market-row">
+            <div class="market-stat"><span>Low sold</span><strong id="soldLow">—</strong></div>
+            <div class="market-stat featured"><span>Typical sold</span><strong id="soldMedian">—</strong><small id="soldCount">scan an item to populate</small></div>
+            <div class="market-stat"><span>High sold</span><strong id="soldHigh">—</strong></div>
+            <a id="ebayLink" class="secondary-button market-link" href="#" target="_blank" rel="noreferrer">View sold listings ↗</a>
+          </div>
+          <div class="calculator-grid">
+            <label class="field-label">Your cost<input id="costInput" inputmode="decimal" type="number" min="0" step="0.01" value="0" /></label>
+            <label class="field-label">Expected sale<input id="saleInput" inputmode="decimal" type="number" min="0" step="0.01" value="0" /></label>
+            <label class="field-label">Shipping + supplies<input id="shippingInput" inputmode="decimal" type="number" min="0" step="0.01" value="12" /></label>
+            <label class="field-label">Platform fee %<input id="feeInput" inputmode="decimal" type="number" min="0" max="100" step="0.1" value="13.25" /></label>
+          </div>
+          <div class="profit-result"><div><span>Estimated profit</span><strong id="profitValue">$0.00</strong></div><div><span>ROI</span><strong id="roiValue">0%</strong></div><div><span>After fees</span><strong id="netValue">$0.00</strong></div></div>
+          <p class="disclaimer">Estimates are directional. eBay fees, shipping, taxes, condition, and final sale price can vary.</p>
+        </article>
+      </section>
+
+      <section id="roomMode" class="mode-panel">
+        <div class="grid room-grid">
+          <article class="card room-camera-card">
+            <div class="card-heading"><div><p class="eyebrow">ROOM CAPTURE</p><h2>Collect room views</h2></div><span id="captureCount" class="pill">0 views</span></div>
+            <div class="camera-frame room-frame"><video id="roomVideo" autoplay muted playsinline></video><canvas id="roomCanvasCapture" hidden></canvas><div class="room-guide"><span>1</span><span>2</span><span>3</span><span>4</span><em>pan slowly around the room</em></div><div id="roomCameraMessage" class="camera-message">Start the room camera to capture views</div></div>
+            <div class="camera-actions"><button id="startRoomCamera" class="primary-button">Start room camera</button><button id="captureRoomView" class="secondary-button" disabled>Capture view</button><label class="secondary-button file-label">Add photo<input id="roomPhotoInput" type="file" accept="image/*" capture="environment" multiple /></label></div>
+            <div id="captureStrip" class="capture-strip" aria-label="Room captures"></div>
+            <div class="camera-note"><span>⌁</span> Four to eight views produce a better approximation.</div>
+          </article>
+
+          <article class="card room-setup-card">
+            <div class="card-heading"><div><p class="eyebrow">3-D BLUEPRINT</p><h2>Room dimensions</h2></div><span class="pill accent">interactive</span></div>
+            <p class="muted">Enter rough dimensions. Astra Lens uses the captures as visual reference and builds a lightweight 3-D model you can orbit, inspect, and save.</p>
+            <div class="dimension-grid"><label class="field-label">Width (ft)<input id="roomWidth" type="number" min="4" step="0.5" value="12" /></label><label class="field-label">Depth (ft)<input id="roomDepth" type="number" min="4" step="0.5" value="14" /></label><label class="field-label">Height (ft)<input id="roomHeight" type="number" min="7" step="0.5" value="8" /></label></div>
+            <div class="furniture-list"><div class="list-heading"><span>Furniture blocks</span><button id="addFurniture" class="text-button">+ add</button></div><div id="furnitureRows"></div></div>
+            <button id="generateRoom" class="primary-button full-button">Generate 3-D room</button>
+            <button id="exportRoom" class="secondary-button full-button" disabled>Export room JSON</button>
+            <p id="roomStatus" class="room-status">No model generated yet.</p>
+          </article>
+        </div>
+        <article class="card viewer-card"><div class="card-heading"><div><p class="eyebrow">ASTRA VIEWER</p><h2>Your room in 3-D</h2></div><span class="source-label">drag · pinch · orbit</span></div><div id="roomViewer" class="room-viewer"><canvas id="roomCanvas"></canvas><div id="viewerPlaceholder" class="viewer-placeholder"><span>◇</span><strong>Generate your room model</strong><small>The interactive viewer will appear here.</small></div></div></article>
+      </section>
+    </main>
+    <footer><span>Astra Lens prototype</span><span>Built for iPhone Safari · no account required for demo mode</span></footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
