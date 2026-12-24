@@ -59,7 +59,7 @@
   function setItem(item, source = 'demo estimate') {
     state.item = item;
     $('confidenceBadge').textContent = item.confidence ? `${item.confidence}% match` : 'waiting';
-    $('identificationResult').innerHTML = `<strong>${item.title}</strong><span>${item.category} · ${item.confidence ? `${item.confidence}% visual match` : 'add a description to identify'}</span>`;
+    $('identificationResult').innerHTML = `<strong>${item.title}</strong><span>${item.category} · ${item.confidence ? `${item.confidence}% visual match` : 'add a description to identify'}</span>`; $('chatgptLink').href = `https://chatgpt.com/?q=${encodeURIComponent(`Help me evaluate this resale item: ${item.title}. Category: ${item.category}. Give me a concise checklist for condition, authenticity, and listing price.`)}`;
     $('soldLow').textContent = money(item.low); $('soldMedian').textContent = money(item.median); $('soldHigh').textContent = money(item.high); $('soldCount').textContent = item.count ? `${item.count} recent sold comps` : 'directional range';
     $('marketSource').textContent = source;
     $('saleInput').value = item.median || 0;
